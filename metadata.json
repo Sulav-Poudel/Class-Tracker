@@ -1,0 +1,6 @@
+{
+  "name": "BEI Class Register",
+  "description": "Offline-first BEI academic register for timetable, attendance, assignments, exams, notes, backups, and optional cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

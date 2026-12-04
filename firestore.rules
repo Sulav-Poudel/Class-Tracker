@@ -1,0 +1,316 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function validTimestampsOnCreate(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function validTimestampsOnUpdate(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidProfile(data, userId) {
+      return data.userId == userId &&
+             data.program is string && data.program.size() <= 200 &&
+             data.batch is string && data.batch.size() <= 32 &&
+             data.section is string && data.section.size() <= 32 &&
+             data.groupName is string && data.groupName.size() <= 32 &&
+             data.timezoneId is string && data.timezoneId.size() <= 64 &&
+             data.semesterStartDate is string && data.semesterStartDate.size() <= 20 &&
+             data.semesterEndDate is string && data.semesterEndDate.size() <= 20 &&
+             data.attendanceTargetPercent is number && data.attendanceTargetPercent >= 1 && data.attendanceTargetPercent <= 100 &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidSubject(data, userId) {
+      return data.userId == userId &&
+             data.code is string && data.code.size() <= 32 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.shortName is string && data.shortName.size() >= 1 && data.shortName.size() <= 60 &&
+             data.lectureEnabled is bool &&
+             data.labEnabled is bool &&
+             data.notes is string && data.notes.size() <= 5000 &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidTeacher(data, userId) {
+      return data.userId == userId &&
+             data.canonicalName is string && data.canonicalName.size() >= 1 && data.canonicalName.size() <= 120 &&
+             data.aliases is string && data.aliases.size() <= 300 &&
+             data.sourceNote is string && data.sourceNote.size() <= 500 &&
+             data.archived is bool &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidDayRecord(data, userId) {
+      return data.userId == userId &&
+             data.date is string && data.date.size() <= 20 &&
+             data.noClassDay is bool &&
+             data.noClassReason is string && data.noClassReason.size() <= 500 &&
+             data.remark is string && data.remark.size() <= 2000 &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidOccurrence(data, userId) {
+      return data.userId == userId &&
+             (!('templateId' in data) || (data.templateId is string && data.templateId.size() <= 128)) &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128 &&
+             data.classType in ['LECTURE', 'LAB', 'PRACTICAL', 'TUTORIAL', 'OTHER'] &&
+             data.date is string && data.date.size() <= 20 &&
+             data.startTime is string && data.startTime.size() <= 10 &&
+             data.endTime is string && data.endTime.size() <= 10 &&
+             data.room is string && data.room.size() <= 64 &&
+             data.additional is bool &&
+             data.cancelled is bool &&
+             data.cancellationReason is string && data.cancellationReason.size() <= 500 &&
+             data.notes is string && data.notes.size() <= 5000 &&
+             data.teacherIds is list && data.teacherIds.size() <= 10 &&
+             (data.teacherIds.size() == 0 || data.teacherIds[0] is string) &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidAttendance(data, userId) {
+      return data.userId == userId &&
+             data.occurrenceId is string && data.occurrenceId.size() >= 1 && data.occurrenceId.size() <= 128 &&
+             data.status in ['PRESENT', 'ABSENT', 'NO_CLASS', 'UNMARKED'] &&
+             data.markedAt is int &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidAssignment(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128 &&
+             (!('teacherId' in data) || (data.teacherId is string && data.teacherId.size() <= 128)) &&
+             data.description is string && data.description.size() <= 5000 &&
+             data.assignedDate is string && data.assignedDate.size() <= 20 &&
+             data.dueDate is string && data.dueDate.size() <= 20 &&
+             data.priority in ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] &&
+             data.status in ['TO_DO', 'DONE', 'SUBMITTED'] &&
+             (!('submittedAt' in data) || data.submittedAt is int) &&
+             data.remarks is string && data.remarks.size() <= 2000 &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidExam(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.type in ['EXAM', 'TEST', 'QUIZ', 'VIVA', 'PRACTICAL', 'INTERNAL_ASSESSMENT', 'OTHER'] &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128 &&
+             (!('teacherId' in data) || (data.teacherId is string && data.teacherId.size() <= 128)) &&
+             data.date is string && data.date.size() <= 20 &&
+             data.time is string && data.time.size() <= 16 &&
+             data.venue is string && data.venue.size() <= 120 &&
+             data.syllabus is string && data.syllabus.size() <= 5000 &&
+             data.remarks is string && data.remarks.size() <= 2000 &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidExamTopic(data, userId) {
+      return data.userId == userId &&
+             data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.status in ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'] &&
+             data.revisionNotes is string && data.revisionNotes.size() <= 5000 &&
+             data.localUpdatedAt is int;
+    }
+
+    function isValidNote(data, userId) {
+      return data.userId == userId &&
+             data.targetType in ['SUBJECT', 'OCCURRENCE', 'DATE', 'ASSIGNMENT', 'EXAM'] &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.content is string && data.content.size() <= 10000 &&
+             data.localCreatedAt is int &&
+             data.localUpdatedAt is int;
+    }
+
+    match /users/{userId} {
+      match /profile/{profileId} {
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(profileId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidProfile(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'program', 'batch', 'section', 'groupName', 'timezoneId', 'semesterStartDate', 'semesterEndDate', 'attendanceTargetPercent', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'program', 'batch', 'section', 'groupName', 'timezoneId', 'semesterStartDate', 'semesterEndDate', 'attendanceTargetPercent', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(profileId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['program', 'batch', 'section', 'groupName', 'timezoneId', 'semesterStartDate', 'semesterEndDate', 'attendanceTargetPercent', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+
+      match /subjects/{subjectId} {
+        allow get: if isOwner(userId) && isValidId(subjectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(subjectId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidSubject(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'code', 'name', 'shortName', 'lectureEnabled', 'labEnabled', 'notes', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'code', 'name', 'shortName', 'lectureEnabled', 'labEnabled', 'notes', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(subjectId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidSubject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'shortName', 'lectureEnabled', 'labEnabled', 'notes', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(subjectId);
+      }
+
+      match /teachers/{teacherId} {
+        allow get: if isOwner(userId) && isValidId(teacherId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(teacherId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidTeacher(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'canonicalName', 'aliases', 'sourceNote', 'archived', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'canonicalName', 'aliases', 'sourceNote', 'archived', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(teacherId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidTeacher(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['canonicalName', 'aliases', 'sourceNote', 'archived', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(teacherId);
+      }
+
+      match /dayRecords/{dateId} {
+        allow get: if isOwner(userId) && isValidId(dateId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(dateId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidDayRecord(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'date', 'noClassDay', 'noClassReason', 'remark', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'date', 'noClassDay', 'noClassReason', 'remark', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(dateId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidDayRecord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['date', 'noClassDay', 'noClassReason', 'remark', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(dateId);
+      }
+
+      match /occurrences/{occurrenceId} {
+        allow get: if isOwner(userId) && isValidId(occurrenceId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(occurrenceId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidOccurrence(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'subjectId', 'classType', 'date', 'startTime', 'endTime', 'room', 'additional', 'cancelled', 'cancellationReason', 'notes', 'teacherIds', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'templateId', 'subjectId', 'classType', 'date', 'startTime', 'endTime', 'room', 'additional', 'cancelled', 'cancellationReason', 'notes', 'teacherIds', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(occurrenceId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidOccurrence(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['templateId', 'subjectId', 'classType', 'date', 'startTime', 'endTime', 'room', 'additional', 'cancelled', 'cancellationReason', 'notes', 'teacherIds', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(occurrenceId);
+      }
+
+      match /attendances/{attendanceId} {
+        allow get: if isOwner(userId) && isValidId(attendanceId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(attendanceId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidAttendance(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'occurrenceId', 'status', 'markedAt', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'occurrenceId', 'status', 'markedAt', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(attendanceId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidAttendance(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['occurrenceId', 'status', 'markedAt', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(attendanceId);
+      }
+
+      match /assignments/{assignmentId} {
+        allow get: if isOwner(userId) && isValidId(assignmentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(assignmentId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidAssignment(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'subjectId', 'description', 'assignedDate', 'dueDate', 'priority', 'status', 'remarks', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'subjectId', 'teacherId', 'description', 'assignedDate', 'dueDate', 'priority', 'status', 'submittedAt', 'remarks', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(assignmentId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidAssignment(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subjectId', 'teacherId', 'description', 'assignedDate', 'dueDate', 'priority', 'status', 'submittedAt', 'remarks', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(assignmentId);
+      }
+
+      match /exams/{examId} {
+        allow get: if isOwner(userId) && isValidId(examId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(examId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidExam(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'type', 'subjectId', 'date', 'time', 'venue', 'syllabus', 'remarks', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'type', 'subjectId', 'teacherId', 'date', 'time', 'venue', 'syllabus', 'remarks', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(examId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidExam(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'subjectId', 'teacherId', 'date', 'time', 'venue', 'syllabus', 'remarks', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(examId);
+      }
+
+      match /examTopics/{topicId} {
+        allow get: if isOwner(userId) && isValidId(topicId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(topicId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidExamTopic(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'examId', 'title', 'status', 'revisionNotes', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'examId', 'title', 'status', 'revisionNotes', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(topicId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidExamTopic(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['examId', 'title', 'status', 'revisionNotes', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(topicId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(noteId) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidNote(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'targetType', 'targetId', 'title', 'content', 'localCreatedAt', 'localUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'targetType', 'targetId', 'title', 'content', 'localCreatedAt', 'localUpdatedAt', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(noteId) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         isValidNote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['targetType', 'targetId', 'title', 'content', 'localCreatedAt', 'localUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+    }
+  }
+}

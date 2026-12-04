@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "UserStudentProfile": {
+      "title": "UserStudentProfile",
+      "description": "Student academic profile and attendance target synced per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "program": { "type": "string" },
+        "batch": { "type": "string" },
+        "section": { "type": "string" },
+        "groupName": { "type": "string" },
+        "timezoneId": { "type": "string" },
+        "semesterStartDate": { "type": "string" },
+        "semesterEndDate": { "type": "string" },
+        "attendanceTargetPercent": { "type": "number" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "program", "batch", "section", "groupName", "timezoneId", "semesterStartDate", "semesterEndDate", "attendanceTargetPercent", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserSubject": {
+      "title": "UserSubject",
+      "description": "Academic subject metadata",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "shortName": { "type": "string" },
+        "lectureEnabled": { "type": "boolean" },
+        "labEnabled": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "code", "name", "shortName", "lectureEnabled", "labEnabled", "notes", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserTeacher": {
+      "title": "UserTeacher",
+      "description": "Teacher record with source aliases",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "canonicalName": { "type": "string" },
+        "aliases": { "type": "string" },
+        "sourceNote": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "canonicalName", "aliases", "sourceNote", "archived", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserDayRecord": {
+      "title": "UserDayRecord",
+      "description": "No-class day status and daily remark",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "noClassDay": { "type": "boolean" },
+        "noClassReason": { "type": "string" },
+        "remark": { "type": "string" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "noClassDay", "noClassReason", "remark", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserClassOccurrence": {
+      "title": "UserClassOccurrence",
+      "description": "Dated class occurrence synced with teacherIds",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "templateId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "classType": { "type": "string" },
+        "date": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "room": { "type": "string" },
+        "additional": { "type": "boolean" },
+        "cancelled": { "type": "boolean" },
+        "cancellationReason": { "type": "string" },
+        "notes": { "type": "string" },
+        "teacherIds": { "type": "array" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "classType", "date", "startTime", "endTime", "room", "additional", "cancelled", "cancellationReason", "notes", "teacherIds", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserAttendance": {
+      "title": "UserAttendance",
+      "description": "Attendance status for a class occurrence",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "occurrenceId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "NO_CLASS", "UNMARKED"] },
+        "markedAt": { "type": "integer" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "occurrenceId", "status", "markedAt", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserAssignment": {
+      "title": "UserAssignment",
+      "description": "Academic assignment record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "description": { "type": "string" },
+        "assignedDate": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "priority": { "type": "string" },
+        "status": { "type": "string", "enum": ["TO_DO", "DONE", "SUBMITTED"] },
+        "submittedAt": { "type": "integer" },
+        "remarks": { "type": "string" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subjectId", "description", "assignedDate", "dueDate", "priority", "status", "remarks", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserExam": {
+      "title": "UserExam",
+      "description": "Exam, test, quiz, viva, or practical schedule record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "venue": { "type": "string" },
+        "syllabus": { "type": "string" },
+        "remarks": { "type": "string" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "type", "subjectId", "date", "time", "venue", "syllabus", "remarks", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserExamTopic": {
+      "title": "UserExamTopic",
+      "description": "Syllabus topic preparation tracker for an exam",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "examId": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED"] },
+        "revisionNotes": { "type": "string" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "examId", "title", "status", "revisionNotes", "localUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserNote": {
+      "title": "UserNote",
+      "description": "Academic note attached to subject, occurrence, date, assignment, or exam",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "localCreatedAt": { "type": "integer" },
+        "localUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetType", "targetId", "title", "content", "localCreatedAt", "localUpdatedAt", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/UserStudentProfile" },
+      "description": "User's academic profile and attendance target"
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/UserSubject" },
+      "description": "User's subjects"
+    },
+    "/users/{userId}/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/UserTeacher" },
+      "description": "User's teachers and aliases"
+    },
+    "/users/{userId}/dayRecords/{dateId}": {
+      "schema": { "$ref": "#/entities/UserDayRecord" },
+      "description": "Daily remarks and no-class day overrides"
+    },
+    "/users/{userId}/occurrences/{occurrenceId}": {
+      "schema": { "$ref": "#/entities/UserClassOccurrence" },
+      "description": "Dated class occurrences"
+    },
+    "/users/{userId}/attendances/{attendanceId}": {
+      "schema": { "$ref": "#/entities/UserAttendance" },
+      "description": "Attendance records keyed by occurrence"
+    },
+    "/users/{userId}/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/UserAssignment" },
+      "description": "Assignments and submission status"
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/UserExam" },
+      "description": "Examinations, tests, and assessments"
+    },
+    "/users/{userId}/examTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/UserExamTopic" },
+      "description": "Syllabus topic progress records"
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/UserNote" },
+      "description": "Academic notes"
+    }
+  }
+}

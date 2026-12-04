@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">BEI Class Register</string>
+    <string name="channel_classes_name">Class Reminders</string>
+    <string name="channel_classes_desc">Notifications before scheduled lectures and labs</string>
+    <string name="channel_tasks_name">Assignments &amp; Exams</string>
+    <string name="channel_tasks_desc">Reminders for upcoming deadlines, exams, tests, and quizzes</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_timetable">Timetable</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_more">More</string>
+</resources>
